@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<title>IMPORTED Mobile Center - Personal Generator</title>
+<style>
+  body{font-family:Arial;background:#1a2456;color:#fff;display:flex;justify-content:center;padding:30px}
+  .box{background:#fff;color:#000;padding:25px;border-radius:15px;width:100%;max-width:420px}
+  input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-weight:bold;text-align:center;text-transform:uppercase;box-sizing:border-box}
+  button{width:100%;padding:13px;background:#e91e63;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:10px}
+  #out{background:#fef9c3;padding:15px;border-radius:10px;text-align:center;font-weight:bold;margin-top:15px;display:none;word-break:break-all}
+  small{color:#666}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 style="text-align:center;margin:0">📱 IMPORTED Mobile Center</h2>
+  <p style="text-align:center">Personal Key Generator - SIRF TUMHARE LIYE</p>
+  <label>Machine ID</label>
+  <input id="mid" placeholder="4B7C-F62F-8F0D" maxlength="14">
+  <label>Expiry - YYYYMMDD</label>
+  <input id="exp" placeholder="20271231" maxlength="8" value="20271231">
+  <button onclick="gen()">🔑 Key Banao</button>
+  <div id="out"></div>
+  <button onclick="copyKey()" style="background:#111;display:none" id="copyBtn">📋 Key Copy Karo</button>
+  <p style="text-align:center"><small>Ye file kisi ko mat bhejna. Sirf Key WhatsApp karo.</small></p>
+</div>
+<script>
+// ✅ YEHI SECRET license.rs WALA HAI — Isko kabhi mat badalna
+// ⚠️ Agar isko badla to lib.rs / license.rs me BHI yahi daalna — warna Key nahi chalegi
+const SECRET = "IMPORTED-MOBILE-2026-SECRET-KEY";
+let lastKey = "";
+async function gen(){
+  const mid = document.getElementById('mid').value.trim().toUpperCase();
+  const exp = document.getElementById('exp').value.trim();
+  if(mid.length < 4 || exp.length !== 8){ alert("Machine ID aur Expiry sahi daalo"); return; }
+  // ✅ Dashes KE SAATH hash — bilkul license.rs jaisa: "4B7C-F62F-8F0D|20301231|SECRET"
+  const data = new TextEncoder().encode(mid + "|" + exp + "|" + SECRET);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  const hash = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  lastKey = "IMC-" + mid.substring(0,4) + "-" + hash.substring(0,4) + "-" + exp;
+  const out = document.getElementById('out');
+  out.style.display = "block";
+  out.innerText = lastKey;
+  document.getElementById('copyBtn').style.display = "block";
+}
+function copyKey(){ navigator.clipboard.writeText(lastKey).then(()=>alert("Key Copy Ho Gayi!")); }
+</script>
+</body>
+</html>
